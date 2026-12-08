@@ -98,6 +98,100 @@ HOME_GUIDES = [
     ),
 ]
 
+# Priority SEO tools: English homepage direct subdomain links (slug matches tools.json).
+FEATURED_PRIORITY_TOOLS = [
+    {
+        "slug": "free-pdf-converter",
+        "deep_links": [
+            (
+                "PDF to Word",
+                "https://free-pdf-converter.web-free.site/pdf-to-word",
+                "Convert a PDF to an editable Word document in your browser without uploading to the cloud.",
+            ),
+            (
+                "Merge PDF",
+                "https://free-pdf-converter.web-free.site/merge-pdf",
+                "Combine multiple PDFs into one file for contracts, packets, and handouts.",
+            ),
+            (
+                "Compress PDF",
+                "https://free-pdf-converter.web-free.site/compress-pdf",
+                "Reduce PDF size for email and messaging while keeping text sharp enough to read.",
+            ),
+        ],
+    },
+    {
+        "slug": "free-cv-maker",
+        "deep_links": [
+            (
+                "CV PDF without sign-up",
+                "https://free-cv-maker.web-free.site/free-cv-pdf-no-signup/",
+                "Build and download a resume PDF in the browser—no account required.",
+            ),
+            (
+                "How to write a CV",
+                "https://free-cv-maker.web-free.site/how-to-write-a-cv/",
+                "Structure sections, wording, and length for job applications in plain English.",
+            ),
+            (
+                "ATS-friendly CV format",
+                "https://free-cv-maker.web-free.site/ats-friendly-cv-format/",
+                "Layout tips so applicant tracking systems parse your headings and dates correctly.",
+            ),
+        ],
+    },
+    {
+        "slug": "free-currency-converter",
+        "deep_links": [
+            (
+                "RWF to USD",
+                "https://free-currency-converter.web-free.site/rwf-to-usd/",
+                "Convert Rwandan francs to US dollars with live rates in the browser.",
+            ),
+            (
+                "XOF to USD",
+                "https://free-currency-converter.web-free.site/xof-to-usd/",
+                "West African CFA franc to dollar conversions with up-to-date quotes.",
+            ),
+            (
+                "RWF–USD rate today",
+                "https://free-currency-converter.web-free.site/rwf-usd-exchange-rate-today/",
+                "Check today’s Rwanda franc versus dollar rate before you send or invoice.",
+            ),
+        ],
+    },
+    {
+        "slug": "free-text-to-speech",
+        "deep_links": [
+            (
+                "Text to speech in the browser",
+                "https://free-text-to-speech.web-free.site/how-to-convert-text-to-speech-in-the-browser/",
+                "Type or paste text and hear natural voices without installing an app.",
+            ),
+            (
+                "Download speech as WAV",
+                "https://free-text-to-speech.web-free.site/how-to-download-text-to-speech-as-a-wav-file/",
+                "Export generated audio as a WAV file for editing or offline playback.",
+            ),
+        ],
+    },
+    {
+        "slug": "free-speech-to-text",
+        "deep_links": [
+            (
+                "Transcribe audio in the browser",
+                "https://free-speech-to-text.web-free.site/how-to-transcribe-audio-to-text-in-the-browser/",
+                "Turn voice memos, meetings, or clips into text with Whisper in the tab.",
+            ),
+            (
+                "Export captions as SRT",
+                "https://free-speech-to-text.web-free.site/how-to-export-speech-to-text-as-srt/",
+                "Save subtitles in SRT format for video players and editing tools.",
+            ),
+        ],
+    },
+]
+
 # Per-tool how-to steps (overrides generic steps on hub detail pages).
 TOOL_STEPS: dict[str, list[str]] = {
     "free-pdf-converter": [

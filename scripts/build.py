@@ -16,6 +16,7 @@ from content_blocks import (
     CATEGORY_FAQ,
     CATEGORY_GUIDES,
     CONTACT_BODY,
+    FEATURED_PRIORITY_TOOLS,
     HOME_FAQ,
     HOME_GUIDES,
     HOME_INTRO,
@@ -68,6 +69,14 @@ NOT_FOUND_EN = "This page does not exist."
 NOT_FOUND_FR = "Cette page n’existe pas."
 HOME_LINK_EN = "Back to home"
 HOME_FR = "Retour aux outils"
+
+PRIORITY_HOME_GUIDE_SLUGS = [
+    "free-text-to-speech",
+    "free-speech-to-text",
+    "free-currency-converter",
+    "free-pdf-converter",
+    "free-cv-maker",
+]
 
 POPULAR_SLUGS = [
     "free-pdf-converter",
@@ -153,6 +162,42 @@ def tool_href_guide(tool: dict) -> str:
         href = re.sub(r"[?&]ref=[^&]+", "", href).rstrip("?&")
     href = href + ("&" if "?" in href else "?") + ref
     return href
+
+
+def hub_ref_href(url: str) -> str:
+    ref = "ref=hub"
+    if "ref=" in url:
+        return url
+    return url + ("&" if "?" in url else "?") + ref
+
+
+def link_home_guide_body(text: str) -> str:
+    out = esc(text)
+    for slug in PRIORITY_HOME_GUIDE_SLUGS:
+        tool = TOOL_BY_SLUG[slug]
+        name = esc(tool["name"])
+        href = esc(tool_href(tool))
+        out = out.replace(name, f'<a href="{href}">{name}</a>')
+    return out
+
+
+def featured_priority_blocks() -> list[str]:
+    lines: list[str] = []
+    for block in FEATURED_PRIORITY_TOOLS:
+        tool = TOOL_BY_SLUG[block["slug"]]
+        home = esc(hub_ref_href(tool["url"]))
+        lines.append('      <article class="featured-site">')
+        lines.append(f'        <h3><a href="{home}">{esc(tool["name"])}</a></h3>')
+        lines.append('        <ul class="tool-list featured-deep-list">')
+        for label, url, desc in block["deep_links"]:
+            lines.append(
+                "          <li class=\"tool featured-deep\">"
+                f'<a href="{esc(hub_ref_href(url))}">{esc(label)}</a>'
+                f'<span class="desc">{esc(desc)}</span></li>'
+            )
+        lines.append("        </ul>")
+        lines.append("      </article>")
+    return lines
 
 
 def depth_prefix(depth: int) -> str:
@@ -506,7 +551,7 @@ def homepage_en() -> str:
     guide_blocks = []
     for gtitle, gbody in HOME_GUIDES:
         guide_blocks.append(f"      <h3>{esc(gtitle)}</h3>")
-        guide_blocks.append(f"      <p>{esc(gbody)}</p>")
+        guide_blocks.append(f"      <p>{link_home_guide_body(gbody)}</p>")
 
     long_tail_cards = []
     for g in GUIDES_DATA[:8]:
@@ -547,6 +592,11 @@ def homepage_en() -> str:
             '      <div class="card-grid">',
             *popular_cards,
             "      </div>",
+            "    </section>",
+            '    <section class="panel featured-tools" aria-labelledby="h-featured">',
+            '      <h2 id="h-featured">Featured free tools</h2>',
+            '      <p class="lede">Open these priority tools on their subdomains—key pages linked below (hub category pages unchanged).</p>',
+            *featured_priority_blocks(),
             "    </section>",
             '    <section class="panel" aria-labelledby="h-cats">',
             '      <h2 id="h-cats">Browse by category</h2>',

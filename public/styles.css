@@ -216,6 +216,36 @@ h1 {
   font-size: 1.2rem;
   margin: 0 0 0.75rem;
 }
+.featured-tools .lede {
+  color: var(--muted);
+  font-size: 0.95rem;
+  margin: -0.35rem 0 1rem;
+  max-width: 42rem;
+}
+.featured-site {
+  margin: 0 0 1.35rem;
+}
+.featured-site:last-child {
+  margin-bottom: 0;
+}
+.featured-site h3 {
+  font-family: var(--serif);
+  font-size: 1.05rem;
+  font-weight: 650;
+  margin: 0 0 0.35rem;
+}
+.featured-site h3 a {
+  color: var(--ink);
+  text-decoration: none;
+}
+.featured-site h3 a:hover,
+.featured-site h3 a:focus-visible {
+  color: var(--accent);
+  text-decoration: underline;
+}
+.featured-deep-list {
+  margin-top: 0;
+}
 .card-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));

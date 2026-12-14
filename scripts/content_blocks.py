@@ -118,6 +118,16 @@ FEATURED_PRIORITY_TOOLS = [
                 "https://free-pdf-converter.web-free.site/compress-pdf",
                 "Reduce PDF size for email and messaging while keeping text sharp enough to read.",
             ),
+            (
+                "PDF to booklet for duplex printing",
+                "https://free-pdf-converter.web-free.site/pdf-booklet",
+                "Reorder pages into a booklet layout you can print double-sided and fold.",
+            ),
+            (
+                "Posterize a PDF into poster tiles",
+                "https://free-pdf-converter.web-free.site/posterize-pdf",
+                "Split one large page into tiled sheets you can tape together as a poster.",
+            ),
         ],
     },
     {
@@ -137,6 +147,16 @@ FEATURED_PRIORITY_TOOLS = [
                 "ATS-friendly CV format",
                 "https://free-cv-maker.web-free.site/ats-friendly-cv-format/",
                 "Layout tips so applicant tracking systems parse your headings and dates correctly.",
+            ),
+            (
+                "CV with no experience (free template)",
+                "https://free-cv-maker.web-free.site/cv-with-no-experience/",
+                "Starter résumé layout for students and first jobs with prompts for skills and projects.",
+            ),
+            (
+                "Make a one-page resume",
+                "https://free-cv-maker.web-free.site/how-to-make-a-one-page-resume/",
+                "Trim content and spacing so your CV fits one page without cramming.",
             ),
         ],
     },
@@ -158,6 +178,16 @@ FEATURED_PRIORITY_TOOLS = [
                 "https://free-currency-converter.web-free.site/rwf-usd-exchange-rate-today/",
                 "Check today’s Rwanda franc versus dollar rate before you send or invoice.",
             ),
+            (
+                "Million RWF to USD table",
+                "https://free-currency-converter.web-free.site/million-rwf-to-usd/",
+                "See how many US dollars common million-franc amounts convert to at live rates.",
+            ),
+            (
+                "USD to RWF",
+                "https://free-currency-converter.web-free.site/usd-to-rwf/",
+                "Convert US dollars to Rwandan francs with up-to-date quotes in the browser.",
+            ),
         ],
     },
     {
@@ -173,6 +203,16 @@ FEATURED_PRIORITY_TOOLS = [
                 "https://free-text-to-speech.web-free.site/how-to-download-text-to-speech-as-a-wav-file/",
                 "Export generated audio as a WAV file for editing or offline playback.",
             ),
+            (
+                "Convert text to MP3 for free",
+                "https://free-text-to-speech.web-free.site/how-to-convert-text-to-mp3-for-free/",
+                "Generate spoken audio and save it as an MP3 file without a paid app.",
+            ),
+            (
+                "Make a video voiceover with text to speech",
+                "https://free-text-to-speech.web-free.site/how-to-make-a-voiceover-for-a-video-with-text-to-speech/",
+                "Script narration, pick a voice, and export audio ready to drop on a timeline.",
+            ),
         ],
     },
     {
@@ -187,6 +227,16 @@ FEATURED_PRIORITY_TOOLS = [
                 "Export captions as SRT",
                 "https://free-speech-to-text.web-free.site/how-to-export-speech-to-text-as-srt/",
                 "Save subtitles in SRT format for video players and editing tools.",
+            ),
+            (
+                "Convert MP3 to text for free",
+                "https://free-speech-to-text.web-free.site/how-to-convert-mp3-to-text-for-free/",
+                "Upload or open an MP3 and get a transcript you can edit and copy.",
+            ),
+            (
+                "Transcribe a voice note to text",
+                "https://free-speech-to-text.web-free.site/how-to-transcribe-a-voice-note-to-text/",
+                "Turn phone voice memos and quick recordings into plain text in the browser.",
             ),
         ],
     },

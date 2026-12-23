@@ -260,6 +260,38 @@ h1 {
   text-decoration: none;
   color: inherit;
 }
+.card.tool-card {
+  padding: 0.75rem 0.85rem;
+}
+.card.tool-card .card-live {
+  display: block;
+  text-decoration: none;
+  color: inherit;
+}
+.card.tool-card .hub-link {
+  display: inline-block;
+  margin-top: 0.45rem;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--accent);
+  text-decoration: none;
+}
+.card.tool-card .hub-link:hover,
+.card.tool-card .hub-link:focus-visible {
+  text-decoration: underline;
+}
+.tool-list .hub-link {
+  display: inline-block;
+  margin-left: 0.35rem;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--accent);
+  text-decoration: none;
+}
+.tool-list .hub-link:hover,
+.tool-list .hub-link:focus-visible {
+  text-decoration: underline;
+}
 .card strong {
   display: block;
   font-size: 0.98rem;

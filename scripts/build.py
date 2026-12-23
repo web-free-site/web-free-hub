@@ -147,12 +147,26 @@ def esc(s: str) -> str:
     return html.escape(s, quote=True)
 
 
+CALCULATOR_LIVE_BASE = "https://free-online-calculator.web-free.site/en/"
+
+
+def normalize_live_url(url: str) -> str:
+    """Canonical live entry for free-online-calculator (root 301s to /en/)."""
+    if "free-online-calculator.web-free.site" in url:
+        return CALCULATOR_LIVE_BASE
+    return url
+
+
 def tool_href(tool: dict, lang: str = "en") -> str:
-    href = tool["url"]
+    href = normalize_live_url(tool["url"])
     ref = "ref=hub-fr" if lang == "fr" else "ref=hub"
     if "ref=" not in href:
         href = href + ("&" if "?" in href else "?") + ref
     return href
+
+
+def hub_tool_path(slug: str) -> str:
+    return f"/tools/{slug}/"
 
 
 def tool_href_guide(tool: dict) -> str:
@@ -166,9 +180,56 @@ def tool_href_guide(tool: dict) -> str:
 
 def hub_ref_href(url: str) -> str:
     ref = "ref=hub"
+    url = normalize_live_url(url)
     if "ref=" in url:
         return url
     return url + ("&" if "?" in url else "?") + ref
+
+
+def tool_card_block(
+    tool: dict,
+    *,
+    lang: str = "en",
+    desc_key: str = "desc_en",
+    desc_max: int | None = 90,
+    indent: str = "      ",
+) -> str:
+    """Card with crawlable live-tool link plus hub detail page."""
+    live = esc(tool_href(tool, lang))
+    hub = esc(hub_tool_path(tool["slug"]))
+    desc_key = "desc_fr" if lang == "fr" else desc_key
+    desc = tool[desc_key]
+    if desc_max and len(desc) > desc_max:
+        desc = desc[: desc_max - 1] + "…"
+    hub_label = "Fiche annuaire" if lang == "fr" else "Hub details"
+    ind = indent
+    body = [
+        f'{ind}<article class="card tool-card">',
+        f'{ind}  <a class="card-live" href="{live}"><strong>{esc(tool["name"])}</strong>',
+    ]
+    if desc_max != 0:
+        body[-1] += f"<span>{esc(desc)}</span></a>"
+    else:
+        body[-1] += "</a>"
+    body += [
+        f'{ind}  <a class="hub-link" href="{hub}">{esc(hub_label)}</a>',
+        f"{ind}</article>",
+    ]
+    return "\n".join(body)
+
+
+def directory_tool_li(tool: dict, *, lang: str = "en") -> str:
+    cat = TOOL_CAT[tool["slug"]]
+    desc_key = "desc_fr" if lang == "fr" else "desc_en"
+    hay = f"{tool['name']} {tool[desc_key]} {cat['name_fr' if lang == 'fr' else 'name_en']}"
+    hub_label = "Fiche annuaire" if lang == "fr" else "Hub page"
+    return (
+        f'      <li class="tool hub-search-item" data-search="{esc(hay)}">'
+        f'<a href="{esc(tool_href(tool, lang))}">{esc(tool["name"])}</a>'
+        f'<span class="desc">{esc(tool[desc_key])}</span> '
+        f'<a class="hub-link" href="{esc(hub_tool_path(tool["slug"]))}">{esc(hub_label)}</a>'
+        f"</li>"
+    )
 
 
 def link_home_guide_body(text: str) -> str:
@@ -223,12 +284,19 @@ def head_block(
         f'  <meta name="description" content="{esc(description)}">',
         f'  <link rel="canonical" href="{esc(canonical)}">',
     ]
-    if lang == "en" and depth == 0 and canonical.rstrip("/") == SITE:
-        lines += [
-            f'  <link rel="alternate" hreflang="en" href="{SITE}/">',
-            f'  <link rel="alternate" hreflang="fr" href="{SITE}/fr/">',
-            f'  <link rel="alternate" hreflang="x-default" href="{SITE}/">',
-        ]
+    if depth == 0:
+        if lang == "en" and canonical.rstrip("/") == SITE:
+            lines += [
+                f'  <link rel="alternate" hreflang="en" href="{SITE}/">',
+                f'  <link rel="alternate" hreflang="fr" href="{SITE}/fr/">',
+                f'  <link rel="alternate" hreflang="x-default" href="{SITE}/">',
+            ]
+        elif lang == "fr" and canonical.rstrip("/") == f"{SITE}/fr":
+            lines += [
+                f'  <link rel="alternate" hreflang="en" href="{SITE}/">',
+                f'  <link rel="alternate" hreflang="fr" href="{SITE}/fr/">',
+                f'  <link rel="alternate" hreflang="x-default" href="{SITE}/">',
+            ]
     lines += [
         f'  <meta name="robots" content="{robots}">',
         '  <meta property="og:type" content="website">',
@@ -488,7 +556,13 @@ def homepage_en() -> str:
                 "@type": "ListItem",
                 "position": i,
                 "name": t["name"],
-                "url": f"{SITE}/tools/{t['slug']}/",
+                "url": hub_ref_href(normalize_live_url(t["url"])),
+                "item": {
+                    "@type": "SoftwareApplication",
+                    "name": t["name"],
+                    "url": hub_ref_href(normalize_live_url(t["url"])),
+                    "mainEntityOfPage": f"{SITE}/tools/{t['slug']}/",
+                },
             }
         )
     graph = {
@@ -519,12 +593,7 @@ def homepage_en() -> str:
 
     popular_cards = []
     for slug in POPULAR_SLUGS:
-        t = TOOL_BY_SLUG[slug]
-        popular_cards.append(
-            f'      <a class="card tool-card" href="/tools/{esc(t["slug"])}/">'
-            f'<strong>{esc(t["name"])}</strong>'
-            f'<span>{esc(t["desc_en"][:90])}…</span></a>'
-        )
+        popular_cards.append(tool_card_block(TOOL_BY_SLUG[slug]))
 
     cat_cards = []
     for page in CAT_PAGES:
@@ -535,14 +604,7 @@ def homepage_en() -> str:
             f'<span>{n} tools</span></a>'
         )
 
-    directory = []
-    for t in ALL_TOOLS:
-        hay = f"{t['name']} {t['desc_en']} {TOOL_CAT[t['slug']]['name_en']}"
-        directory.append(
-            f'      <li class="tool hub-search-item" data-search="{esc(hay)}">'
-            f'<a href="/tools/{esc(t["slug"])}/">{esc(t["name"])}</a>'
-            f'<span class="desc">{esc(t["desc_en"])}</span></li>'
-        )
+    directory = [directory_tool_li(t) for t in ALL_TOOLS]
 
     faq_html = []
     for q, a in HOME_FAQ:
@@ -684,11 +746,7 @@ def tool_page(tool: dict) -> str:
     app_ld = {"@context": "https://schema.org", "@graph": graph_nodes}
     extra_ld = json.dumps(app_ld, ensure_ascii=False, indent=2)
 
-    rel_html = []
-    for r in rel:
-        rel_html.append(
-            f'        <a class="card tool-card" href="/tools/{esc(r["slug"])}/">{esc(r["name"])}</a>'
-        )
+    rel_html = [tool_card_block(r, desc_max=0, indent="        ") for r in rel]
 
     tool_guide_cards = []
     for g in GUIDES_BY_TOOL.get(slug, []):
@@ -980,13 +1038,7 @@ def category_page(page: dict) -> str:
     }
     extra_ld = json.dumps(graph, ensure_ascii=False, indent=2)
 
-    cards = []
-    for t in tools:
-        cards.append(
-            f'      <a class="card tool-card" href="/tools/{esc(t["slug"])}/">'
-            f"<strong>{esc(t['name'])}</strong>"
-            f'<span>{esc(t["desc_en"])}</span></a>'
-        )
+    cards = [tool_card_block(t) for t in tools]
 
     intro = "".join(f"<p>{esc(para)}</p>" for para in page["intro"].strip().split("\n\n"))
 
@@ -1133,11 +1185,13 @@ def page_fr() -> str:
                 "      <li class=\"tool\" data-search=\"{hay}\">\n"
                 "        <a href=\"{url}\">{name}</a>\n"
                 "        <span class=\"desc\">{desc}</span>\n"
+                '        <a class="hub-link" href="{hub}\">Fiche annuaire</a>\n'
                 "      </li>".format(
                     hay=esc(hay),
                     url=esc(tool_href(tool, "fr")),
                     name=esc(tool["name"]),
                     desc=esc(tdesc),
+                    hub=esc(hub_tool_path(tool["slug"])),
                 )
             )
         sections.append(
@@ -1154,8 +1208,14 @@ def page_fr() -> str:
                 "@type": "ListItem",
                 "position": i,
                 "name": t["name"],
-                "url": t["url"],
+                "url": tool_href(t, "fr"),
                 "description": t["desc_fr"],
+                "item": {
+                    "@type": "SoftwareApplication",
+                    "name": t["name"],
+                    "url": tool_href(t, "fr"),
+                    "mainEntityOfPage": f"{SITE}/tools/{t['slug']}/",
+                },
             }
         )
     json_ld_str = json.dumps(
@@ -1185,7 +1245,13 @@ def page_fr() -> str:
         [
             "<!DOCTYPE html>",
             '<html lang="fr">',
-            head_block(title=title, description=desc, canonical=canonical, extra_json_ld=json_ld_str),
+            head_block(
+                title=title,
+                description=desc,
+                canonical=canonical,
+                lang="fr",
+                extra_json_ld=json_ld_str,
+            ),
             "<body>",
             '  <a class="skip" href="#main">Aller au contenu</a>',
             header_nav(0, "fr"),
@@ -1266,6 +1332,13 @@ def sitemap_xml(urls: list[str]) -> str:
             parts += [
                 f'    <xhtml:link rel="alternate" hreflang="en" href="{SITE}/"/>',
                 f'    <xhtml:link rel="alternate" hreflang="fr" href="{SITE}/fr/"/>',
+                f'    <xhtml:link rel="alternate" hreflang="x-default" href="{SITE}/"/>',
+            ]
+        elif loc == f"{SITE}/fr/":
+            parts += [
+                f'    <xhtml:link rel="alternate" hreflang="en" href="{SITE}/"/>',
+                f'    <xhtml:link rel="alternate" hreflang="fr" href="{SITE}/fr/"/>',
+                f'    <xhtml:link rel="alternate" hreflang="x-default" href="{SITE}/"/>',
             ]
         parts.append("  </url>")
     parts.append("</urlset>")
